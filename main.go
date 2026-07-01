@@ -1,15 +1,18 @@
 package main
 
 import (
+	"embed"
 	"encoding/json"
 	"fmt"
 	"math"
 	"net/http"
-	"os"
 	"sort"
 	"strconv"
 	"sync"
 )
+
+//go:embed index.html
+var f embed.FS
 
 // --- ESTRUCTURAS DE DATOS ---
 type Nodo struct {
@@ -119,7 +122,7 @@ func handleIndex(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	archivoHtml, err := os.ReadFile("src/resources/index.html")
+	archivoHtml, err := f.ReadFile("index.html")
 	if err != nil {
 		w.WriteHeader(http.StatusNotFound)
 		w.Write([]byte("Error 404: No se encontró index.html en src/resources/"))
@@ -149,7 +152,7 @@ func handleAPI(w http.ResponseWriter, r *http.Request) {
 		}
 		state.NodoSeleccionado = nil
 		state.RutaResaltada = []RutaSegmento{}
-		
+
 		msg := "Editar Pesos (Haz clic en el número de una arista)"
 		if state.Modo == "nodo" {
 			msg = "Crear Nodos"
@@ -284,7 +287,7 @@ func handleAPI(w http.ResponseWriter, r *http.Request) {
 
 func ejecutarDijkstra(origen, destino int) {
 	state.Logs = append(state.Logs, fmt.Sprintf("Calculando distancia desde Nodo %d hasta Nodo %d...", origen, destino))
-	
+
 	distancias := make(map[int]float64)
 	previos := make(map[int]*int)
 	var noVisitados []int
